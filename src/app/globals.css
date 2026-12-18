@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-hand: var(--font-caveat), "Segoe Print", "Bradley Hand", cursive;
+}
+
+:root {
+  --bg-papel-antiguo: #eadbc0;
+  --bg-pergamino: #f5ebd6;
+  --bg-pergamino-claro: #fff5e3;
+  --rojo-oscuro: #8b1828;
+  --rojo-profundo: #68101e;
+  --verde-pino: #123b2a;
+  --dorado: #d4af61;
+  --dorado-claro: #d4af61;
+  --dorado-texto: #75510e;
+  --tinta: #392b21;
+  --tinta-suave: #4f382d;
+}
+
+body {
+  background-color: var(--bg-papel-antiguo);
+  color: var(--tinta);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 243, 226, 0.72), transparent 65%),
+    radial-gradient(ellipse at 0% 100%, rgba(168, 128, 72, 0.24), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(111, 17, 25, 0.08), transparent 50%),
+    radial-gradient(circle at 18% 22%, rgba(20, 59, 43, 0.07), transparent 36%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 88, 46, 0.03) 0px,
+      rgba(120, 88, 46, 0.03) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  min-height: 100vh;
+}
+
+.papel-carta {
+  background-color: var(--bg-pergamino);
+  background-image:
+    radial-gradient(circle at 85% 12%, rgba(184, 137, 42, 0.08), transparent 38%),
+    radial-gradient(circle at 12% 88%, rgba(139, 98, 51, 0.08), transparent 42%);
+}
+
+.postal-sello-exterior {
+  filter: drop-shadow(0 12px 20px rgba(35, 21, 16, 0.22));
+}
+
+.postal-sello {
+  --sello-radio: 6px;
+  padding: calc(var(--sello-radio) + 8px);
+  background-color: #fff5e3;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(184, 137, 42, 0.12), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(111, 17, 25, 0.06), transparent 44%);
+  -webkit-mask:
+    radial-gradient(
+        var(--sello-radio) at 50% var(--sello-radio),
+        #0000 calc(100% - 1px),
+        #000
+      )
+      50% calc(-1 * var(--sello-radio)) / calc(3 * var(--sello-radio)) 100%,
+    radial-gradient(
+        var(--sello-radio) at var(--sello-radio) 50%,
+        #0000 calc(100% - 1px),
+        #000
+      )
+      calc(-1 * var(--sello-radio)) 50% / 100% calc(3 * var(--sello-radio));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(
+        var(--sello-radio) at 50% var(--sello-radio),
+        #0000 calc(100% - 1px),
+        #000
+      )
+      50% calc(-1 * var(--sello-radio)) / calc(3 * var(--sello-radio)) 100%,
+    radial-gradient(
+        var(--sello-radio) at var(--sello-radio) 50%,
+        #0000 calc(100% - 1px),
+        #000
+      )
+      calc(-1 * var(--sello-radio)) 50% / 100% calc(3 * var(--sello-radio));
+  mask-composite: intersect;
+}
+
+:root { --verde-bosque:#123b2a; --rojo-navidad:#8b1828; --dorado-antiguo:#d4af61; --marfil:#fff5e3; --azul-noche:#10263a; --blanco-nieve:#f4f8fc; --texto-papel:#392b21; --verde-secundario:#245943; }
+body { background:var(--azul-noche); }
+.christmas-app { min-height:100vh; background:linear-gradient(#10263a15,#10263a25); }
+.postal-header { position:relative; overflow:hidden; border-bottom:1px solid var(--dorado); background:linear-gradient(110deg,#0b291e,#1c4835,#0b291e); color:var(--marfil); box-shadow:0 12px 40px #0003; }
+.header-inner { max-width:1200px; margin:auto; padding:38px 24px 32px; display:flex; align-items:center; gap:22px; position:relative; }
+.official-emblem { width:78px; height:78px; border:1px solid var(--dorado); outline:1px solid #d4af6155; outline-offset:5px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--dorado); font-size:32px; flex-shrink:0; }
+.official-emblem small {font-size:8px;letter-spacing:1px;}
+.eyebrow {font-size:10px; font-weight:700; letter-spacing:.19em; text-transform:uppercase;color:var(--dorado);}
+.header-title h1 {font-family:var(--font-serif);font-size:clamp(26px,3.1vw,40px);line-height:1.25;margin:8px 0;}
+.header-motto {font-family:var(--font-serif);font-style:italic;font-size:14px;color:#f0dfbb;}
+.header-controls {margin-left:auto;display:flex;align-items:center;flex-direction:column;gap:12px;flex-shrink:0;}
+.mailbox-status {font-size:11px; border:1px solid #d4af6155;padding:9px 13px;border-radius:4px;background:#071e1666;}
+.mailbox-status span {color:#d4af61;margin-right:5px;}
+.effects-toggle {font-size:10px;color:#eadcc1;cursor:pointer;padding:7px;background:transparent;}
+.garland {position:absolute;top:-22px;width:290px;height:56px;border-radius:50%;border-bottom:19px solid #1c5038;box-shadow:0 9px 0 #0a2418; color:#e2ba64;letter-spacing:30px;padding-top:28px;font-size:12px;animation:lights 5s ease-in-out infinite alternate;}
+.garland-left {left:-40px;transform:rotate(-13deg)} .garland-right {right:-40px;transform:rotate(13deg)}
+main {position:relative;max-width:1200px!important;}
+.papel-carta {border-radius:8px; background-color:var(--marfil);background-image:radial-gradient(ellipse at top left,#fffdf6aa,transparent),repeating-linear-gradient(0deg,#8f704006 0 1px,transparent 1px 4px);box-shadow:0 22px 50px #0004;}
+.letter-form::before {content:"";position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(135deg,var(--rojo-navidad) 0 14px,var(--marfil) 14px 24px,var(--verde-bosque) 24px 38px,var(--marfil) 38px 48px);}
+input,textarea {background-color:#fffbf2!important;color:var(--texto-papel);}
+input:autofill {box-shadow:0 0 0 1000px #fffbf2 inset;-webkit-text-fill-color:var(--texto-papel);}
+input:-webkit-autofill {box-shadow:0 0 0 1000px #fffbf2 inset;-webkit-text-fill-color:var(--texto-papel);}
+textarea {line-height:1.85!important;background-image:repeating-linear-gradient(transparent 0 28px,#cbb48c44 28px 29px);background-origin:content-box;}
+.letter-form button[type=button] {border-radius:4px;border-style:dashed;min-height:36px;}
+.letter-form button[type=submit] {background:linear-gradient(#9c2233,var(--rojo-navidad));border-radius:5px;min-height:50px;}
+button {touch-action:manipulation;} button:focus-visible,a:focus-visible {outline:3px solid #ad7d2b;outline-offset:4px;}
+.mail-panel>div:first-child {flex-direction:column;align-items:stretch;}
+[role=tablist] {display:flex;width:100%;border-radius:5px;background:#f5ead5;}
+[role=tab] {flex:1;min-height:44px;border-radius:3px;}
+[role=tabpanel] {min-height:390px;}
+.postal-sello-exterior {animation:letter-arrive .7s ease-out;}
+.postal-sello {overflow-wrap:anywhere;}
+.delivery-success {padding:12px;margin-bottom:18px;border:1px solid #d4af61;background:#eaf0df;color:#123b2a;font-size:13px;animation:gold-glow 1.2s ease-out;}
+.magic-mailbox {display:flex;align-items:center;gap:26px;padding:26px 28px;margin-top:24px;border:1px solid #d4af6166;border-radius:8px;color:var(--marfil);background:linear-gradient(125deg,#123b2af5,#102e26ed);box-shadow:0 14px 40px #0003;}
+.magic-mailbox h2 {font-family:var(--font-serif);font-size:24px;margin:5px 0 9px;}.magic-mailbox p:not(.eyebrow) {font-size:12px;line-height:1.7;}.mailbox-note {color:#e2c997;font-style:italic;margin-top:6px;}
+.mailbox-art {position:relative;flex-shrink:0;width:85px;height:81px;border:2px solid #d4af61;border-radius:38px 38px 7px 7px;background:linear-gradient(90deg,#641322,#b43240 60%,#8b1828);box-shadow:inset -8px 0 15px #460a1b;transform:rotate(-5deg);}
+.mailbox-art::before {content:"";position:absolute;top:-3px;left:-4px;right:-4px;height:23px;background:#f4f8fc;border-radius:50% 50% 35% 30%;box-shadow:0 3px 6px #0002;}.mailbox-art::after {content:"";position:absolute;width:14px;height:28px;background:#b28a48;left:35px;bottom:-29px;}.mailbox-art span {display:block;text-align:center;font-size:28px;color:#e7c66e;padding-top:23px;}
+.postal-footer {position:relative;background:#0c291ff0;color:#f6e7cc;text-align:center;padding:26px 20px;border-top:1px solid #d4af6166;}.postal-footer>span {color:#d4af61;letter-spacing:5px;font-size:12px;}.postal-footer p {font-family:var(--font-serif);font-style:italic;margin:10px 0;font-size:16px;}.postal-footer small {font-size:10px;letter-spacing:.15em;text-transform:uppercase;}
+.snowfall {position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2;}.snowfall i {position:absolute;top:-12px;width:3px;height:3px;background:#fff;border-radius:50%;opacity:.55;animation:snow linear infinite;}
+.envelope-flight {animation:travel 1.8s ease-in-out infinite;}
+.skip-link {position:absolute;top:-100px;left:10px;z-index:5;padding:12px;background:var(--marfil);color:var(--verde-bosque);}.skip-link:focus {top:10px;}
+@keyframes snow {to {transform:translate(35px,105vh)}} @keyframes lights {to {filter:brightness(1.3)}} @keyframes travel {50% {transform:translate(18px,-12px) rotate(-9deg)}} @keyframes letter-arrive {from {opacity:0;transform:translateY(16px)}to {opacity:1;transform:none}} @keyframes gold-glow {50% {box-shadow:0 0 22px #d4af6166}}
+[data-effects=false] .snowfall {display:none;} [data-effects=false] *,[data-effects=false] *::before,[data-effects=false] *::after {animation:none!important;}
+@media(max-width:760px) {.header-inner {flex-wrap:wrap;gap:16px;padding:30px 20px 24px;}.official-emblem {display:none;}.header-controls {margin:0;flex-direction:row;flex-wrap:wrap;gap:8px;}.header-title h1 {font-size:30px;}.eyebrow {font-size:9px;}.magic-mailbox {padding:24px 20px;gap:20px;}.garland {width:180px;}.mail-panel,.letter-form {padding:22px 18px;}[role=tab] {padding:10px 6px;font-size:12px;}body {background-attachment:scroll;background-size:auto 100%;}.postal-footer p {font-size:14px;}}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}.snowfall {display:none;}}
+
+.christmas-stamp {background: url('/estampilla-navidad.svg') center/cover;transform:rotate(4deg);}.christmas-stamp>* {visibility:hidden;}
+.mailbox-art {outline:5px solid #245943;outline-offset:2px;}.mailbox-art span {text-shadow:0 1px 1px #0007;}.mailbox-art span::after {content:'✦';position:absolute;font-size:12px;right:8px;bottom:8px;border:1px solid #d4af61;border-radius:50%;padding:1px 3px;}
+.garland {background:repeating-conic-gradient(from 18deg at 50% 0,#123b2a 0deg 12deg,#245943 12deg 16deg,#123b2a 16deg 22deg);}.garland::after {content:'● ●';position:absolute;bottom:-14px;left:60px;color:#8b1828;font-size:18px;letter-spacing:35px;}
+
+
+/* Local visual refinement: one scenic image, framed independently of page length. */
+.christmas-app { position:relative; isolation:isolate; background:transparent; }
+.winter-backdrop { position:fixed; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(#10263a12,#10263a38),url('/polo-norte-cinematico.webp') center bottom / cover no-repeat; }
+.polar-panorama { height:132px; background:linear-gradient(0deg,#10263a12,#10263a05),url('/polo-norte-cinematico.webp') center 80% / cover no-repeat; border-bottom:1px solid #d4af6133; }
+.postal-main { padding-top:28px; padding-bottom:32px; }
+.postal-layout { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"form" "response" "mailbox"; gap:22px; align-items:start; }
+.postal-layout > .letter-form { grid-area:form; min-width:0; }
+.response-column { grid-area:response; min-width:0; scroll-margin-top:20px; border-radius:8px; }
+.response-column:focus { outline:2px solid var(--dorado-antiguo); outline-offset:5px; }
+.postal-layout > .magic-mailbox { grid-area:mailbox; margin-top:0; min-width:0; }
+.postal-invitation { display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; padding:12px 20px 28px; text-align:center; border:1px solid #d4af6155; border-radius:5px; background:radial-gradient(ellipse at 50% 35%,#e5c47726,transparent 70%); }
+.waiting-envelope { width:min(100%,340px); aspect-ratio:440/300; flex-shrink:0; background:url('/sobre-espera.svg') center / contain no-repeat; }
+.invitation-kicker { margin-top:4px; color:var(--verde-bosque); font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.postal-invitation h3 { max-width:340px; margin:12px 0; font-size:27px; line-height:1.25; color:var(--texto-papel); }
+.invitation-description { max-width:310px; font-size:14px; line-height:1.75; color:var(--tinta-suave); }
+.invitation-route { margin-top:26px; color:#75510e; font-size:9px; letter-spacing:.16em; }
+@media(min-width:1024px) { .postal-layout { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"form response" "mailbox response"; grid-template-rows:auto 1fr; gap:24px 32px; } }
+@media(max-width:1023px) { .polar-panorama { height:78px; background-size:auto 270px; background-position:12% 78%; } .postal-main {padding-top:20px;} .letter-form > div:first-child {margin-bottom:18px;padding-bottom:16px;} .letter-form form {gap:0;} .letter-form form > * + * {margin-top:16px;} .letter-form textarea {min-height:138px;height:138px;} .letter-form button[type=button] {min-height:40px;} .mail-panel [role=tabpanel] {min-height:0;} .postal-invitation {padding:10px 14px 24px;} .waiting-envelope {width:min(100%,280px);} .postal-invitation h3 {font-size:25px;} }
+@media(max-width:400px) { .header-inner {padding:26px 20px 20px;} .header-title h1 {font-size:28px;} .waiting-envelope {width:245px;max-width:100%;} }
+
+@media(max-width:1023px) { .quick-suggestions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .quick-suggestions button { min-width:0; min-height:44px!important; padding:8px 9px; text-align:left; line-height:1.4; } }
+
+.response-shortcut { display:none; }
+@media(max-width:1023px) { .response-shortcut { display:block; padding:14px; border:1px solid var(--dorado-antiguo); border-radius:5px; background:#eaf0df; color:var(--verde-bosque); text-align:center; font-size:14px; } .response-shortcut a { display:flex; justify-content:center; align-items:center; gap:8px; min-height:44px; margin-top:6px; font-weight:700; text-decoration:underline; text-underline-offset:4px; } }
+
+.personality-field select { width:100%; min-height:46px; padding:10px 36px 10px 14px; border:1px solid #bfa376; border-radius:10px; background:#fffbf2; color:var(--texto-papel); font:inherit; font-size:16px; cursor:pointer; }
+.personality-field select:focus-visible { outline:2px solid var(--rojo-navidad); outline-offset:3px; }
+.personality-field select:disabled { cursor:wait; opacity:.6; }
+.personality-postmark { margin-top:8px; color:var(--verde-bosque); font-size:11px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; }
+
+.postal-actions { margin:0 0 18px; } .postal-actions-buttons { display:flex; gap:10px; flex-wrap:wrap; } .postal-actions button,.history-error button { min-height:44px; padding:10px 16px; border:1px solid var(--dorado-antiguo); border-radius:5px; background:var(--verde-bosque); color:var(--marfil); font-size:13px; font-weight:700; cursor:pointer; } .postal-actions button:disabled {opacity:.65;cursor:wait;} .postal-actions p,.storage-warning,.history-error {font-size:13px;line-height:1.6;} .storage-warning,.history-error {padding:14px;margin-bottom:16px;border:1px solid #b28a48;background:#fff1d1;color:#573b18;border-radius:5px;} .history-error button {margin-top:12px;} .postal-actions p {margin-top:10px;color:var(--rojo-navidad);}
+@media print {
+ @page {size:A4;margin:14mm;}
+ html,body,.christmas-app {background:#fff!important;color:#392b21!important;min-height:0!important;height:auto!important;}
+ .postal-header,.polar-panorama,.winter-backdrop,.snowfall,.letter-form,.magic-mailbox,.postal-footer,.postal-actions,.mail-panel>div:first-child,.delivery-success,.storage-warning,.response-shortcut,[data-nextjs-dialog-overlay],nextjs-portal {display:none!important;}
+ .postal-main,.postal-layout,.response-column,.mail-panel,[role=tabpanel] {display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;min-height:0!important;outline:0!important;}
+ #postal-imprimible {filter:none!important;animation:none!important;} .postal-sello {mask:none!important;-webkit-mask:none!important;padding:0!important;overflow:visible!important;}
+ .postal-sello>div {padding:18px!important;} .postal-sello .font-hand {font-size:18px!important;line-height:1.5!important;} .postal-sello p,.postal-sello h3 {orphans:3;widows:3;} .postal-sello {print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+}
+
+/* Illustrated personality cards and a more compact first screen. */
+.header-inner {padding-top:24px;padding-bottom:22px;gap:18px;}
+.official-emblem {width:64px;height:64px;font-size:27px;}
+.header-title h1 {font-size:clamp(26px,3vw,36px);margin:5px 0;}
+.polar-panorama {height:80px;}
+.postal-main {padding-top:20px;}
+.personality-field {min-width:0;margin-inline:0;padding:0;border:0;}
+.personality-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.personality-option {position:relative;min-width:0;cursor:pointer;}
+.personality-option input {position:absolute;width:1px;height:1px;opacity:0;}
+.personality-card {position:relative;display:flex;height:100%;flex-direction:column;overflow:hidden;border:1px solid #cbb48c;border-radius:7px;background:#f8edd6;transition:transform .18s,border-color .18s,box-shadow .18s;}
+.personality-art {display:block;width:100%;aspect-ratio:1/1.03;background-image:url('/santa-personalidades.png');background-size:420% auto;background-repeat:no-repeat;}
+.personality-art-0 {background-position:1% 5%;}.personality-art-1 {background-position:33.5% 5%;}.personality-art-2 {background-position:66.5% 5%;}.personality-art-3 {background-position:99% 5%;}
+.personality-art-4 {background-position:1% 85%;}.personality-art-5 {background-position:33.5% 85%;}.personality-art-6 {background-position:66.5% 85%;}.personality-art-7 {background-position:99% 85%;}
+.personality-name {display:flex;flex:1;align-items:center;justify-content:center;min-height:38px;padding:5px 3px;text-align:center;font-size:11px;font-weight:800;line-height:1.25;color:var(--verde-bosque);background:#fff8e9;}
+.personality-check {position:absolute;top:5px;right:5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#fff9ed;color:#75510e;font-size:12px;box-shadow:0 1px 5px #392b2133;}
+.personality-option input:checked + .personality-card {border-color:#ad7d2b;box-shadow:0 0 0 2px #d4af61,0 4px 12px #75510e22;}
+.personality-option input:checked + .personality-card .personality-check {background:var(--verde-bosque);color:#fff5e3;}
+.personality-option input:focus-visible + .personality-card {outline:3px solid var(--verde-bosque);outline-offset:3px;}
+.personality-option input:disabled + .personality-card {opacity:.6;cursor:wait;}
+@media(hover:hover) {.personality-option:hover .personality-card {transform:translateY(-3px);border-color:#ad7d2b;}}
+.personality-description {min-height:38px;margin-top:10px;padding:8px 10px;border-left:2px solid #d4af61;background:#eadbc044;font-size:12px;line-height:1.5;color:var(--tinta-suave);}
+.postal-journey {display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:390px;padding:45px 20px 28px;border:1px solid #d4af6166;border-radius:6px;background:radial-gradient(ellipse at center,#e5c47733,transparent 75%);text-align:center;overflow:hidden;}
+.postal-journey h3 {margin:16px 0 10px;font:700 24px/1.3 var(--font-serif);color:var(--verde-bosque);}
+.postal-journey p {max-width:330px;font-size:14px;line-height:1.75;color:var(--tinta-suave);}
+.journey-postmark {margin-top:30px;border:2px double #8b182899;padding:7px 13px;transform:rotate(-7deg);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rojo-navidad);}
+.animated-envelope {position:relative;isolation:isolate;width:220px;height:140px;margin:25px auto 0;background:#e9cfa0;border:1px solid #c4a267;border-radius:5px;perspective:700px;filter:drop-shadow(0 8px 9px #392b2126);}
+.envelope-letter {position:absolute;inset:10px 13px 8px;padding:16px 10px;background:#fff9e9;border:1px solid #d4af61;text-align:center;color:var(--verde-bosque);font:italic 15px/1.7 var(--font-serif);}
+.envelope-letter strong {display:block;font-size:12px;}
+.envelope-pocket {position:absolute;inset:0;background:linear-gradient(150deg,#f6e6c7,#e5c48d);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3;border-radius:4px;}
+.envelope-flap {position:absolute;inset:0;background:linear-gradient(#f9eacb,#e3c28c);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;z-index:4;backface-visibility:hidden;}
+.envelope-seal {position:absolute;left:calc(50% - 19px);top:65px;display:grid;place-items:center;width:38px;height:38px;background:#8b1828;border:3px double #d4af61;border-radius:50%;color:#ffedc4;font:12px var(--font-serif);z-index:5;}
+.envelope-enviando {animation:envelope-float 2.8s ease-in-out 1s infinite;}
+.envelope-enviando .envelope-flap {animation:envelope-close .8s ease-out both;}
+.envelope-enviando .envelope-seal {animation:seal-appear .9s ease-out both;}
+@keyframes envelope-close {from {transform:rotateX(170deg);}to {transform:rotateX(0);}}
+@keyframes seal-appear {0%,65% {opacity:0;transform:scale(1.5);}100% {opacity:1;transform:scale(1);}}
+@keyframes envelope-float {50% {transform:translateY(-9px) rotate(-3deg);}}
+.postal-received {position:relative;}
+.arrival-envelope {position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;animation:arrival-dismiss 1.2s ease-in forwards;}
+.envelope-recibido .envelope-flap {animation:flap-open .5s ease-in forwards;}
+.envelope-recibido .envelope-letter {animation:letter-emerge .8s .25s ease-out forwards;}
+.envelope-recibido .envelope-seal {opacity:0;}
+.postal-received .postal-sello-exterior {animation:letter-arrive .65s .6s ease-out both;}
+@keyframes flap-open {to {transform:rotateX(180deg);}}
+@keyframes letter-emerge {to {transform:translateY(-70px);}}
+@keyframes arrival-dismiss {0%,65% {opacity:1;}100% {opacity:0;visibility:hidden;}}
+[data-effects=false] .arrival-envelope {display:none;}
+@media(max-width:760px) {.header-inner {padding:22px 20px 18px;gap:10px;}.header-title h1 {font-size:28px;}.header-controls {gap:6px;}.mailbox-status {padding:6px 9px;}.polar-panorama {height:48px;}.postal-main {padding-top:16px;}.personality-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}.personality-card {flex-direction:row;align-items:center;min-height:83px;}.personality-art {width:58%;flex-shrink:0;aspect-ratio:1/1.03;}.personality-name {font-size:11px;padding:8px 4px;background:transparent;}.personality-check {width:17px;height:17px;top:3px;right:3px;}.postal-journey {min-height:330px;padding-top:30px;}}
+@media(prefers-reduced-motion:reduce) {.arrival-envelope {display:none;}}
+@media print {.arrival-envelope {display:none!important;}}
+
+/* Recent letters as miniature postal stationery. */
+.recent-postcards {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;list-style:none;margin:0;padding:5px 5px 12px;max-height:740px;overflow-y:auto;scrollbar-color:#bfa376 #f5ead5;}
+.recent-postcard {position:relative;min-width:0;border:1px solid #cbb48c;border-radius:5px;background:linear-gradient(115deg,#fffdf5,#f7ebd4);box-shadow:0 5px 12px #392b2112;overflow:hidden;transition:border-color .18s,box-shadow .18s;}
+.recent-postcard::before {content:"";display:block;height:4px;background:repeating-linear-gradient(135deg,#8b1828 0 10px,#fff5e3 10px 18px,#123b2a 18px 28px,#fff5e3 28px 36px);}
+.recent-postcard article {padding:16px 18px 12px;}
+.recent-postcard-top {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.recent-postcard-kicker {font-size:9px;line-height:1.5;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#75510e;}
+.recent-postcard-stamp {flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:45px;border:2px dotted #ad7d2b;outline:1px solid #d4af6155;outline-offset:2px;background:#eaf0df;color:#123b2a;font-size:19px;transform:rotate(5deg);}
+.recent-postcard-stamp small {font:700 8px var(--font-serif);letter-spacing:.12em;}
+.recent-postcard-to {margin-top:-10px;padding-right:50px;font-size:10px;font-style:italic;color:#6e5445;}
+.recent-postcard-name {margin-top:3px;padding-right:45px;font:700 25px/1.2 var(--font-hand);color:var(--verde-bosque);overflow-wrap:anywhere;}
+.recent-postcard-city {margin-top:3px;font-size:12px;color:#4f382d;overflow-wrap:anywhere;}
+.recent-postcard-meta {display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin-top:12px;padding-top:10px;border-top:1px solid #cbb48c88;}
+.recent-postcard-meta time {font-size:10px;color:#6e5445;}
+.recent-postcard-personality {display:inline-block;padding:3px 8px;border:1px solid #8b182833;border-radius:3px;background:#8b182809;font-size:10px;font-weight:800;color:#8b1828;}
+.recent-postcard-excerpt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:12px 0;font:italic 13px/1.65 var(--font-serif);color:#4f382d;}
+.recent-postcard-footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed #cbb48c;}
+.recent-postcard-spirit {font-size:10px;color:#75510e;}
+.recent-postcard-footer button {display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-left:auto;min-height:44px;padding:8px 10px;font-size:12px;font-weight:800;color:#8b1828;cursor:pointer;border-radius:4px;}
+.recent-postcard-footer button:hover {background:#8b18280d;text-decoration:underline;text-underline-offset:3px;}
+.recent-postcard.is-selected {border-color:#245943;box-shadow:0 0 0 1px #245943,0 5px 14px #123b2a18;}
+.recent-postcard-selected {display:block;padding-top:5px;font-size:10px;font-weight:800;color:#245943;}
+@media(hover:hover) {.recent-postcard:hover {border-color:#ad7d2b;box-shadow:0 7px 18px #392b2122;}}
+@media(min-width:640px) and (max-width:1023px) {.recent-postcards {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:639px) {.recent-postcards {max-height:none;overflow:visible;padding:3px 2px 8px;gap:16px;}.recent-postcard article {padding:14px 14px 10px;}}
+
+.letter-magic {margin:20px 0 12px;padding:14px 16px;border:1px solid #d4af6180;border-radius:5px;background:linear-gradient(120deg,#f4ebcf,#faf6e9);color:#392b21;}
+.letter-magic h4 {font:700 14px/1.5 var(--font-serif);color:#123b2a;}
+.letter-magic h4 span {color:#75510e;margin-right:5px;}
+.letter-magic-tags {display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:9px 0;}
+.letter-magic-tags li {padding:3px 9px;border:1px solid #24594344;border-radius:20px;background:#eaf0df;font-size:11px;font-weight:800;color:#123b2a;}
+.letter-magic p {font-size:13px;line-height:1.65;overflow-wrap:anywhere;}
+.letter-magic.is-compact {padding:10px 12px;margin:10px 0;}
+.letter-magic.is-compact h4 {font-size:12px;}
+.letter-magic.is-compact p {font-size:12px;}
+.letter-magic-unavailable {margin-top:16px;font-size:12px;color:#6e5445;font-style:italic;}
+
+/* Personality emblems and recent-letter search. */
+.personality-seal {--seal-ink:#8b1828;--seal-paper:#f9e4df;display:inline-flex;flex-shrink:0;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;width:83px;min-height:100px;padding:7px 5px;border:2px dotted var(--seal-ink);outline:1px solid #d4af6177;outline-offset:3px;background:var(--seal-paper);color:var(--seal-ink);transform:rotate(5deg);text-align:center;}
+.personality-seal[data-personalidad=gamer] {--seal-ink:#3e487c;--seal-paper:#e9e9f6;}
+.personality-seal[data-personalidad=bromista] {--seal-ink:#855016;--seal-paper:#faebcf;}
+.personality-seal[data-personalidad=aventurero] {--seal-ink:#225b72;--seal-paper:#e0edf0;}
+.personality-seal[data-personalidad=sarcastico] {--seal-ink:#71452e;--seal-paper:#f1e4d8;}
+.personality-seal[data-personalidad=grinch] {--seal-ink:#435b22;--seal-paper:#e9eed4;}
+.personality-seal[data-personalidad=nostalgico] {--seal-ink:#785f3c;--seal-paper:#f0e5d3;}
+.personality-seal[data-personalidad=bohemio] {--seal-ink:#65486c;--seal-paper:#eee3ed;}
+.personality-seal svg {width:31px;height:31px;}
+.seal-origin {font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;}
+.seal-caption {max-width:100%;font:700 9px/1.3 var(--font-serif);overflow-wrap:anywhere;}
+.personality-seal.is-small {width:40px;min-height:50px;gap:2px;padding:4px;}
+.personality-seal.is-small svg {width:22px;height:22px;}
+.personality-seal.is-small .seal-origin {font-size:5px;letter-spacing:0;}
+.personality-seal.is-small .seal-caption {font-size:7px;}
+.recent-postcard[data-personalidad=gamer] {border-bottom-color:#6873a2;}
+.recent-postcard[data-personalidad=bromista] {border-bottom-color:#af813a;}
+.recent-postcard[data-personalidad=aventurero] {border-bottom-color:#508094;}
+.recent-postcard[data-personalidad=sarcastico] {border-bottom-color:#987153;}
+.recent-postcard[data-personalidad=grinch] {border-bottom-color:#708348;}
+.recent-postcard[data-personalidad=nostalgico] {border-bottom-color:#a48c68;}
+.recent-postcard[data-personalidad=bohemio] {border-bottom-color:#927497;}
+.history-tools {margin-bottom:18px;padding:14px;border:1px solid #cbb48c;border-radius:5px;background:#f5ead580;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+.history-tools label {display:block;margin-bottom:5px;font-size:12px;font-weight:800;color:#392b21;}
+.history-tools input,.history-tools select {width:100%;min-width:0;min-height:44px;padding:9px 10px;border:1px solid #bfa376;border-radius:4px;background:#fffbf2;color:#392b21;font-size:14px;}
+.history-tools input:focus-visible,.history-tools select:focus-visible {outline:2px solid #ad7d2b;outline-offset:2px;}
+.history-results-bar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:12px;color:#123b2a;}
+.history-results-bar button,.history-no-results button {min-height:44px;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;color:#8b1828;cursor:pointer;}
+.history-scope {font-size:11px;color:#6e5445;}
+.history-no-results {padding:26px 16px;text-align:center;border:1px dashed #bfa376;border-radius:5px;}
+.history-no-results>span {font-size:26px;color:#75510e;}
+.history-no-results h3 {margin:10px 0;font:700 19px/1.4 var(--font-serif);color:#123b2a;}
+.history-no-results p {font-size:13px;color:#4f382d;}
+.history-no-results button {margin-top:10px;}
+.recent-postcards:empty {display:none;}
+@media(min-width:640px) and (max-width:1023px) {.history-tools {grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.history-results-bar,.history-scope {grid-column:1/-1;}}
+@media print {.personality-seal {break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;}}

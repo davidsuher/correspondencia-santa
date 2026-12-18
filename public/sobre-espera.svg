@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none">
+<defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#e9d7b2"/></linearGradient><linearGradient id="env" x2="0" y2="1"><stop stop-color="#f6e7c9"/><stop offset="1" stop-color="#ead1a1"/></linearGradient><radialGradient id="wax"><stop stop-color="#bc3d4c"/><stop offset=".75" stop-color="#8b1828"/><stop offset="1" stop-color="#5d101d"/></radialGradient><filter id="shadow" x="-25%" y="-25%" width="150%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#392b21" flood-opacity=".17"/></filter></defs>
+<ellipse cx="220" cy="263" rx="151" ry="12" fill="#aa8045" opacity=".12"/>
+<g filter="url(#shadow)" transform="rotate(-5 220 150)">
+<path d="M62 126L220 34 378 126V250H62Z" fill="#c8a76c" stroke="#b59357"/>
+<rect x="100" y="27" width="250" height="186" rx="3" transform="rotate(5 100 27)" fill="url(#paper)" stroke="#d4af61"/>
+<path d="M119 54L298 70M119 61L230 71" stroke="#d4af61" stroke-width="1"/>
+<text x="124" y="94" transform="rotate(5 124 94)" font-family="Georgia,serif" font-size="17" font-style="italic" fill="#123b2a">Desde el Polo Norte,</text>
+<text x="121" y="118" transform="rotate(5 121 118)" font-family="Georgia,serif" font-size="14" font-style="italic" fill="#69503b">con todo mi cariño...</text>
+<rect x="301" y="48" width="29" height="37" rx="1" transform="rotate(5 301 48)" fill="#123b2a" stroke="#d4af61" stroke-dasharray="2 2" stroke-width="3"/>
+<path d="M315 55l-8 14h5l-7 9h20l-7-9h5z" fill="#fff5e3"/>
+<path d="M62 126L220 211 378 126V250H62Z" fill="url(#env)" stroke="#c3a16b"/>
+<path d="M62 250L185 170M378 250L255 170" stroke="#b8945c" opacity=".55"/>
+<path d="M62 250L220 157 378 250Z" fill="#f4e3c2"/>
+<path d="M66 248L220 160 374 248" stroke="#fff5e3"/>
+<path d="M63 127L220 212 377 127" stroke="#fff5e3" stroke-width="2"/>
+<g transform="translate(220 202)"><path d="M0-25L8-24 14-20 21-16 23-8 27 0 24 8 22 16 14 21 7 24 0 26-8 23-16 22-20 14-25 7-24 0-26-8-20-15-14-21-7-23Z" fill="url(#wax)"/><circle r="18" stroke="#e7bd78" stroke-opacity=".7"/><text y="6" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#f8e3b9">SC</text></g>
+</g>
+<g fill="#d4af61"><path d="M49 63l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="M389 77l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="363" cy="38" r="2"/><circle cx="42" cy="197" r="2"/></g></svg>
