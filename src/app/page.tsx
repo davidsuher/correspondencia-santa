@@ -187,7 +187,7 @@ export default function HomePage() {
               onReintentarRecientes={historial.refrescar}
               busqueda={historial.busqueda} onBusquedaChange={historial.setBusqueda}
               filtroPersonalidad={historial.filtroPersonalidad} onFiltroPersonalidadChange={historial.setFiltroPersonalidad}
-              onLimpiarFiltros={historial.limpiarFiltros} totalCartas={historial.totalCartas}
+              onLimpiarFiltros={historial.limpiarFiltros} totalCartas={historial.totalCartas} totalResultados={historial.totalResultados}
               hayMas={historial.hayMas} cargandoMas={historial.cargandoMas} errorMas={historial.errorMas}
               onCargarMas={historial.cargarMas}
               onCambiarPestana={setPestanaActiva}

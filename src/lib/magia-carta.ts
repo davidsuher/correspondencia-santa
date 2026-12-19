@@ -1,3 +1,4 @@
+import { interpretarCarta } from "./interpretar-carta";
 import { normalizarSaltosDeLinea } from "./texto-postal";
 import { normalizarRevision, type RevisionPublicacion } from "./privacidad-cartas";
 export const ETIQUETAS_MAGIA = ["Ilusión", "Gratitud", "Esperanza", "Nostalgia", "Tristeza", "Soledad", "Arrepentimiento", "Generosidad", "Ambición", "Humor", "Curiosidad", "Calma"] as const;
@@ -27,18 +28,25 @@ export function esquemaRespuestaSanta(publicar: boolean) {
   return {...ESQUEMA_RESPUESTA_SANTA,properties:{...ESQUEMA_RESPUESTA_SANTA.properties,
     revisionPublicacion:{type:"object",properties:{apta:{type:"boolean"},motivo:{type:"string",enum:["apta","datos_personales","contenido_inadecuado","incierta"]}},required:["apta","motivo"]}},required:[...ESQUEMA_RESPUESTA_SANTA.required,"revisionPublicacion"]};
 }
-const normalizarCita=(s:string)=>s.normalize("NFKC").replace(/\s+/g," ").trim().toLocaleLowerCase("es");
+const normalizarCita=(s:string)=>interpretarCarta(s).normalize("NFKD").replace(/\p{M}/gu,"").replace(/\s+/g," ").trim().toLocaleLowerCase("es");
 export function leerRespuestaSanta(texto: string, original?: string): { respuesta: string; magiaCarta?: MagiaCarta; revisionPublicacion?: RevisionPublicacion } {
-  const data = JSON.parse(texto) as Record<string, unknown>;
-  if (!data || typeof data.respuesta !== "string" || !data.respuesta.trim() || data.respuesta.length > 20000) throw new Error("Respuesta de Santa inválida");
+  if(!texto.trim()) throw new Error("respuesta_vacia");
+  let data: Record<string, unknown>;
+  try { data=JSON.parse(texto); } catch { throw new Error("json_invalido"); }
+  if (!data || typeof data!=="object" || Array.isArray(data) || typeof data.respuesta !== "string" || !data.respuesta.trim() || data.respuesta.length > 20000) throw new Error("respuesta_invalida");
   const respuesta=normalizarSaltosDeLinea(data.respuesta).trim();
-  if(!respuesta) throw new Error("Respuesta vacía tras normalizar saltos");
+  if(!respuesta) throw new Error("respuesta_vacia");
   let magia=normalizarMagiaCarta(data.magiaCarta);
+  if(!magia) {
+    const etiquetas=(data.magiaCarta as MagiaCarta | undefined)?.etiquetas;
+    throw new Error(Array.isArray(etiquetas) && etiquetas.some(e=>!ETIQUETAS_MAGIA.includes(e)) ? "etiqueta_fuera_catalogo" : "magia_invalida");
+  }
   if(magia && original!==undefined) {
     const evidencias=data.evidencias;
     const carta=normalizarCita(original);
     if(!Array.isArray(evidencias) || evidencias.length!==2 || !magia.etiquetas.every(etiqueta=>evidencias.some(e=>
       e && e.etiqueta===etiqueta && typeof e.cita==="string" && e.cita.trim().length>0 && e.cita.length<=500 && carta.includes(normalizarCita(e.cita))))) magia=undefined;
   }
+  if(!magia) throw new Error("evidencias_invalidas");
   return {respuesta,magiaCarta:magia,revisionPublicacion:normalizarRevision(data.revisionPublicacion)};
 }

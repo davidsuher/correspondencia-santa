@@ -32,10 +32,11 @@ export async function GET(request: Request) {
     const metadata=await coleccion.where("consentimiento.publicar","==",true).where("publicacion.estado","==","aprobada").select("nombre","ciudad","personalidad","createdAt","fechaCreacion","consentimiento","publicacion").get();
     const muestras=IDS_MUESTRAS.length ? await firestore.getAll(...IDS_MUESTRAS.map(id=>coleccion.doc(id)),{fieldMask:["nombre","ciudad","personalidad","createdAt","fechaCreacion","consentimiento","publicacion"]}) : [];
     const todos=new Map([...metadata.docs,...muestras.filter(doc=>doc.exists)].map(doc=>[doc.id,doc]));
-    const coincidencias=[...todos.values()].filter(doc=>esPublicacionAutorizada(doc.data()!) || esMuestraAutorizada(doc.id,doc.updateTime,doc.data()!)).map(doc=>{
+    const autorizadas=[...todos.values()].filter(doc=>esPublicacionAutorizada(doc.data()!) || esMuestraAutorizada(doc.id,doc.updateTime,doc.data()!)).map(doc=>{
       const carta=cartaDesdeDocumento(doc.id,doc.data()!);
       return {carta,t:Number.isNaN(Date.parse(carta.fechaCreacion)) ? 0 : Date.parse(carta.fechaCreacion)};
-    }).filter(({carta})=>(personalidad==="todas" || carta.personalidad===personalidad) &&
+    });
+    const coincidencias=autorizadas.filter(({carta})=>(personalidad==="todas" || carta.personalidad===personalidad) &&
       (!q || normalizarBusqueda(carta.nombre).includes(q) || normalizarBusqueda(carta.ciudad).includes(q)))
       .sort((a,b)=>b.t-a.t || (a.carta.id===b.carta.id ? 0 : a.carta.id>b.carta.id ? -1 : 1));
     const restantes=cursor ? coincidencias.filter(({carta,t})=>t<cursor!.t || (t===cursor!.t && carta.id<cursor!.id)) : coincidencias;
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
       return [{...c,...(muestra ? {esMuestra:true,muestraAdaptada:Object.prototype.hasOwnProperty.call(TEXTOS_ADAPTADOS,doc.id)} : {})}];});
     const ultima=pagina.at(-1);
     const siguienteCursor=hayMas && ultima ? Buffer.from(JSON.stringify({v:1,q,p:personalidad,t:ultima.t,id:ultima.carta.id})).toString("base64url") : null;
-    return NextResponse.json({cartas,total:coincidencias.length,hayMas,siguienteCursor},{headers:{"Cache-Control":"no-store"}});
+    return NextResponse.json({cartas,total:coincidencias.length,totalPublicas:autorizadas.length,hayMas,siguienteCursor},{headers:{"Cache-Control":"no-store"}});
   } catch {
     console.error("No se pudo consultar el historial público.");
     return NextResponse.json({error:"No se pudo consultar el historial. Intenta de nuevo."},{status:500});

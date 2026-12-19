@@ -870,3 +870,34 @@ Esta sección integra la solicitud adjunta y sustituye las reglas anteriores de 
 - Despliegue ejecutado desde el código fuente con el Dockerfile existente: `gcloud run deploy correspondencia-santa --source . --project gdp-event-6eecm5 --region us-central1 --port 8080 --quiet`.
 - Incluye la paginación y búsqueda global (sección 28), personalización, emociones y privacidad por defecto (sección 29), autorización de las 33 muestras existentes (sección 30) y la corrección de saltos de línea literales (sección 31).
 
+
+
+## 32. Tolerancia a escritura infantil y contador público
+
+- Se interpreta internamente una copia con equivalencias frecuentes de escritura infantil y abreviaturas. La carta original se conserva para pantalla, PDF, revisión de privacidad y almacenamiento. El sistema incluye la regla textual solicitada sobre faltas infantiles.
+- Hasta tres intentos de generación: los dos reintentos piden JSON simple, respuesta breve y dos etiquetas honestas. Las evidencias se comparan con la misma normalización de escritura y tolerancia a tildes, sin permitir citas inventadas. Fallos registran intento y código controlado, sin contenido personal.
+- Aperturas: instrucción de variar y limitar nombre/Vaya a una de cada cuatro; es una pauta del modelo, no un contador global entre instancias. Las ocho personalidades y el diseño se conservan.
+- Peticiones breves sin emoción explícita: etiquetas tentativas Calma, Ilusión o Curiosidad, con explicación de la escasa información y sin gratitud inventada.
+- Historial entrega totalPublicas independiente de los resultados filtrados; el contador conserva ese total durante la búsqueda y la lista muestra su propio total de coincidencias.
+- Privacidad desactivada por defecto, moderación y catálogo de 12 con exactamente dos etiquetas siguen vigentes. Respaldo previo .bak. Cambios locales, sin despliegue.
+
+### Verificación de la corrección
+
+- Prueba real de la carta exacta «ola Santa, kiero un tren ke aga ruido y una piñata para mi cumple. me porte mas o menos bien. grasias», Bromista, publicación desactivada: HTTP 201 y registro de éxito con intentos: 1; original intacto, Ilusión/Gratitud, persistida: false.
+- Prueba real «Una tarjeta de memoria», Sarcástico: Calma/Curiosidad y explicación explícita de la poca información, sin gratitud inventada; privada.
+- API real del historial: total público 85 tanto sin filtros como buscando Marina, con cero coincidencias en esa búsqueda. Son lecturas; estas pruebas privadas no añadieron publicaciones.
+- 36 pruebas automatizadas aprobadas: escritura infantil con evidencia normalizada, original conservado, recuperación en el tercer intento, error después de tres fallos, rechazo de citas inventadas y catálogo inválido, privacidad y total independiente de filtros. ESLint y TypeScript aprobados.
+
+- Se repitió la carta exacta contra el modelo: nuevamente respondió en el primer intento, conservó el original y permaneció privada.
+
+- Compilación final de producción aprobada después de los ajustes de tolerancia a tildes. Publicado en Cloud Run en la revisión registrada en la sección 33.
+
+---
+
+## 33. Publicación en Cloud Run (escritura infantil, contador y respuestas) — 19 de diciembre de 2026
+
+- Servicio: `correspondencia-santa`; proyecto: `gdp-event-6eecm5`; región: `us-central1`.
+- Revisión lista: `correspondencia-santa-00014-rgt`, sirviendo el 100 % del tráfico. Revisión anterior: `correspondencia-santa-00013-dd6`.
+- URL del servicio: https://correspondencia-santa-470644513841.us-central1.run.app (y URL anterior https://correspondencia-santa-ycztkthrfa-uc.a.run.app/).
+- Despliegue ejecutado desde el código fuente con el Dockerfile existente: `gcloud run deploy correspondencia-santa --source . --project gdp-event-6eecm5 --region us-central1 --port 8080 --quiet`.
+- Incluye la tolerancia a escritura infantil, reintentos y evidencias normalizadas, ajustes de aperturas y etiquetas tentativas, y el contador público independiente `totalPublicas`.

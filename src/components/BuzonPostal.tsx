@@ -30,6 +30,7 @@ interface BuzonPostalProps {
   onFiltroPersonalidadChange: (valor: FiltroHistorial) => void;
   onLimpiarFiltros: () => void;
   totalCartas: number;
+  totalResultados: number;
   hayMas: boolean;
   cargandoMas: boolean;
   errorMas: string | null;
@@ -64,7 +65,7 @@ export function BuzonPostal({
   onCambiarPestana,
   onSeleccionarCarta,
   busqueda, onBusquedaChange, filtroPersonalidad, onFiltroPersonalidadChange,
-  onLimpiarFiltros, totalCartas, hayMas, cargandoMas, errorMas, onCargarMas,
+  onLimpiarFiltros, totalCartas, totalResultados, hayMas, cargandoMas, errorMas, onCargarMas,
 }: BuzonPostalProps) {
   const hayFiltros = !!busqueda.trim() || filtroPersonalidad !== "todas";
   return (
@@ -293,7 +294,7 @@ export function BuzonPostal({
                 </select>
               </div>
               <div className="history-results-bar">
-                <p role="status">{cargandoRecientes ? "Buscando en todo el historial…" : errorRecientes ? "Consulta no disponible" : `${cartasRecientes.length} de ${totalCartas} ${totalCartas === 1 ? "carta" : "cartas"}`}</p>
+                <p role="status">{cargandoRecientes ? "Buscando en todo el historial…" : errorRecientes ? "Consulta no disponible" : `${cartasRecientes.length} de ${totalResultados} ${totalResultados === 1 ? "carta" : "cartas"}`}</p>
                 {hayFiltros && <button type="button" onClick={onLimpiarFiltros}>Limpiar filtros</button>}
               </div>
               <p className="history-scope">Busca entre las cartas públicas autorizadas y las postales de muestra.</p>
