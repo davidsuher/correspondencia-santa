@@ -11,6 +11,7 @@ export interface CartaInput {
   ciudad: string;
   carta: string;
   personalidad?: PersonalidadSanta;
+  publicar?: boolean;
 }
 
 export interface CartaRegistro extends CartaInput {
@@ -18,6 +19,8 @@ export interface CartaRegistro extends CartaInput {
   respuesta: string;
   fechaCreacion: string;
   magiaCarta?: MagiaCarta;
+  esMuestra?: boolean;
+  muestraAdaptada?: boolean;
 }
 
 export type ValidacionCartaResult =
@@ -139,7 +142,7 @@ export function validarCartaInput(payload: unknown): ValidacionCartaResult {
 
   return {
     ok: true,
-    data: { nombre, ciudad, carta, personalidad },
+    data: { nombre, ciudad, carta, personalidad, publicar: record.publicar === true },
   };
 }
 

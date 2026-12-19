@@ -10,7 +10,7 @@ Ofrecer una experiencia web navideña, cálida y responsiva donde cualquier pers
 
 La dirección artística vigente es **Navidad clásica cinematográfica**: una oficina postal del Polo Norte cálida, elegante y familiar, con paisaje invernal nocturno, correspondencia antigua y ornamentos discretos.
 
-El proyecto genera respuestas con Gemini mediante Vertex AI y persiste las cartas en **Google Cloud Firestore** usando Application Default Credentials (ADC), sin API keys ni archivos JSON de credenciales.
+El proyecto genera respuestas con Gemini mediante Vertex AI. Las cartas son privadas por defecto y solo persiste publicaciones con consentimiento explícito y revisión aprobada en **Google Cloud Firestore** usando Application Default Credentials (ADC), sin API keys ni archivos JSON de credenciales.
 
 ---
 
@@ -32,6 +32,7 @@ El proyecto genera respuestas con Gemini mediante Vertex AI y persiste las carta
 La interfaz principal (`src/app/page.tsx`) se organiza en dos paneles responsivos (dos columnas en escritorio y apilados en dispositivos móviles), respaldados por los endpoints `/api/carta` (`GET` y `POST`) y `/api/cartas` (`GET`).
 
 ### 3.1 Formulario de envío (`src/components/CartaForm.tsx`)
+- **Privacidad:** casilla «Quiero que mi carta sea pública.» desmarcada por defecto y aviso visible antes de enviar. Una respuesta no requiere publicación. Flujo vigente en la sección 29; excepción administrativa para muestras en la sección 30.
 - **Campos obligatorios:**
   - **Tu nombre** (máximo `80` caracteres).
   - **Tu ciudad** (máximo `80` caracteres).
@@ -54,11 +55,11 @@ La interfaz principal (`src/app/page.tsx`) se organiza en dos paneles responsivo
 - **Respuesta vigente:** POST utiliza `ai.models.generateContent` en `src/app/api/carta/route.ts`, con instrucciones de sistema construidas en el servidor según la personalidad validada. Si falla el proveedor o devuelve texto vacío, responde HTTP 500 y no guarda la carta. Las cinco plantillas y `generarRespuesta` permanecen en `src/lib/santa.ts`, pero no se invocan desde la ruta actual ni funcionan como fallback automático.
 
 ### 3.3 Cartas recientes (`src/components/BuzonPostal.tsx` + `GET /api/cartas`)
-- **Presentación:** pequeñas postales con nombre, ciudad, fecha, personalidad, sello propio, magia disponible, fragmento del original y acción para abrir la respuesta. Búsqueda y filtros según la sección 26; diseño base en la sección 20.
-- **Consulta inicial:** GET `/api/cartas` recupera las 20 cartas más recientes de Firestore, ordenadas por `createdAt` descendente. Devuelve el identificador del documento, nombre, ciudad, carta original, respuesta, personalidad, `magiaCarta` cuando está disponible y fechas normalizadas (`fechaCreacion` y `createdAt`). GET `/api/carta` es un alias compatible de esta misma consulta. El contador representa los registros cargados, no el total de la colección.
-- **Persistencia y tolerancia a fallos:** POST guarda la carta original y su personalidad junto con nombre, ciudad, respuesta, `magiaCarta` validada cuando está disponible, `fechaCreacion` y `createdAt` del servidor. El documento usa el mismo ID que la carta devuelta al cliente. La respuesta añade `persistida`; si falla Firestore devuelve la respuesta de Santa con `persistida: false` y un aviso visible para descargar o imprimir, y no agrega el registro al historial persistente de la interfaz.
-- **Contador:** refleja los registros recibidos por GET y añadidos tras POST, sin estadísticas ficticias. La consulta no se actualiza periódicamente. Ante un fallo de GET se conserva la lista actual, se muestra un aviso y se ofrece «Reintentar cargar historial».
-- **Actualización tras envío:** Cada carta respondida en POST devuelve HTTP 201. Solo se agrega al inicio del historial de la interfaz si Firestore confirmó su guardado.
+- **Presentación:** pequeñas postales con nombre, ciudad, fecha, personalidad, sello propio, magia disponible, fragmento del original y acción para abrir la respuesta. Búsqueda global y paginación según la sección 28; sellos según la sección 26 y diseño base en la sección 20.
+- **Consulta paginada:** GET `/api/cartas` consulta las publicaciones autorizadas y las muestras administrativas vigentes en el servidor, aplica búsqueda y personalidad y devuelve hasta 20 cartas por página, con `total`, `hayMas` y `siguienteCursor`. Orden descendente por fecha normalizada e ID para desempates; registros antiguos sin `createdAt` también se incluyen. GET `/api/carta` conserva los mismos parámetros como alias. Detalles y coste de lectura en la sección 28.
+- **Persistencia y tolerancia a fallos:** POST solo escribe en Firestore si `publicar === true`, la lectura emocional es válida y la revisión de publicación la aprueba sin detectar datos sensibles. Registra consentimiento y versión de revisión. Una carta privada o rechazada para publicación no se guarda en Firestore ni en el almacén global en memoria. La respuesta informa `persistida`, `estadoPublicacion`, `mensajePublicacion` y, cuando corresponde, `aviso`.
+- **Contador:** muestra cartas visibles frente al total de coincidencias de la consulta global. «Cargar más» incorpora la página siguiente sin duplicar IDs. Si falla una página adicional se conserva lo cargado y se ofrece reintento; los cambios de filtros reinician la paginación.
+- **Actualización tras envío:** POST devuelve HTTP 201 con la carta respondida. Si Firestore confirmó su guardado, el cliente vuelve a consultar la primera página manteniendo búsqueda y personalidad; no añade cartas que incumplan el filtro activo.
 - **Personalidad y magia guardadas:** cada carta nueva conserva su personalidad y una lectura de «La magia de tu carta» con etiquetas y explicación breve. Los registros antiguos sin personalidad usan Clásico y tierno; los niveles numéricos antiguos se ignoran sin modificar documentos. No se inventa una lectura para cartas antiguas.
 - **Interacción:** Cada tarjeta muestra remitente, ciudad, fecha/hora formateada, etiquetas y explicación de la magia (cuando están disponibles), extracto del mensaje y el botón **"Abrir postal"** para reabrir esa respuesta en la pestaña **"Postal de Santa"**.
 
@@ -118,7 +119,7 @@ Correspondencia_Santa/
 │   │   │   ├── carta/
 │   │   │   │   └── route.ts       # Endpoints GET y POST /api/carta
 │   │   │   └── cartas/
-│   │   │       └── route.ts       # Endpoint GET /api/cartas (20 recientes en Firestore)
+│   │   │       └── route.ts       # Endpoint GET /api/cartas (búsqueda global y paginación)
 │   │   ├── fonts/                # Tres fuentes WOFF2 y sus licencias OFL
 │   │   ├── globals.css            # Tema, paisaje, papel, ornamentos, efectos y responsive
 │   │   ├── layout.tsx             # Metadatos, idioma "es" y fuentes (Playfair Display, Nunito Sans, Caveat)
@@ -728,3 +729,144 @@ Validación de la ampliación: TypeScript y 45 comprobaciones aprobadas (ocho id
 - Sellos compactos visibles en las postales; controles y resultados revisados a 390 × 844, sin desbordamiento horizontal ni errores de consola observados.
 - Se utilizaron registros existentes: sin llamadas nuevas a Gemini ni escrituras en Firestore para la comprobación.
 - SPEC.md respaldado con extensión `.bak` antes de registrar el despliegue.
+
+
+---
+
+## 28. Búsqueda global en Firestore y Cargar más — 18 de diciembre de 2026
+
+### Consulta global y contrato
+
+- Sustituye el filtrado local de la sección 26. El servidor evalúa búsqueda por nombre o ciudad y personalidad sobre toda la colección `cartas`, no sobre las primeras 20 entradas. Se mantienen coincidencias parciales sin distinguir acentos ni mayúsculas; la personalidad clásica incluye registros antiguos sin el dato válido.
+- GET `/api/cartas?q=...&personalidad=...&limite=20&cursor=...`; todos los parámetros son opcionales. `q` admite hasta 100 caracteres; personalidad es una de las ocho opciones o `todas`; límite entre 1 y 50, predeterminado 20.
+- Respuesta: `{ cartas, total, hayMas, siguienteCursor }`. `total` es el total de coincidencias de la consulta; el cursor es nulo al terminar. GET `/api/carta` reutiliza la misma función y parámetros. Respuestas con `Cache-Control: no-store`.
+- Orden descendente por la fecha normalizada e ID descendente como desempate. Documentos sin `createdAt` usan `fechaCreacion`; sin fecha válida se sitúan al final mediante clave temporal cero. El original, respuesta, personalidad y magia se conservan al recuperar el documento completo.
+- Cursor por posición de fecha e ID, vinculado a búsqueda normalizada y personalidad. No usa offsets ni depende de que siga existiendo el último documento. Cursores malformados, de otro filtro o parámetros inválidos devuelven 400; fallos de Firestore devuelven 500, sin simular un historial vacío.
+- Son páginas sobre datos vivos: altas, cambios o eliminaciones entre solicitudes pueden modificar el total. No se promete una instantánea congelada de toda la colección.
+
+### Estrategia y límite operativo
+
+- Para mantener búsqueda parcial y registros antiguos sin añadir servicios, índices o migraciones, cada solicitud lee con proyección los metadatos `nombre`, `ciudad`, `personalidad`, `createdAt` y `fechaCreacion` de toda la colección. Filtra y ordena en el servidor; después recupera los documentos completos únicamente de la página elegida mediante `getAll`.
+- El navegador recibe solo la página, no todas las cartas ni todas las respuestas. Esta es paginación de resultados del servidor; el examen de metadatos sigue recorriendo toda la colección y consume lecturas por documento, más las de la página. No se presenta como búsqueda indexada ni como coste constante. Si el historial crece mucho, deberá sustituirse por una estrategia de indexación compatible con las búsquedas requeridas.
+- No se modifican documentos históricos ni se cambian índices o configuración de Firestore para esta implementación local.
+
+### Interfaz
+
+- Nuevo hook `useHistorialCartas`: espera 300 ms tras cambiar la búsqueda, cancela solicitudes anteriores e impide mezclar respuestas de filtros distintos. Al cambiar consulta o personalidad reinicia filas y cursor; los controles permanecen visibles mientras se consulta o si ocurre un error.
+- «Cargar más» solicita el cursor vigente y agrega filas sin repetir IDs. Se deshabilita mientras carga para evitar solicitudes dobles. Un fallo adicional conserva las cartas ya mostradas y el cursor, con aviso y acción «Reintentar cargar más».
+- Contador «20 de 33 cartas» y mensaje al completar el historial. Estado sin coincidencias con opción de limpiar filtros, distinto de lista vacía, espera y error. Texto de alcance: «Busca en todas las cartas guardadas del buzón».
+- Búsqueda y filtro se conservan al abrir una postal y volver. Al guardar una carta nueva se refresca la consulta activa desde su primera página, sin insertar resultados ajenos al filtro.
+
+### Archivos y validación
+
+- Nuevos: `src/lib/historial-cartas.ts`, `src/lib/use-historial-cartas.ts` y `tests/historial.test.mjs`. Modificados: GET, página, buzón, estilos y esta especificación. Respaldos `.bak` fechados previos a las modificaciones. Sin dependencias nuevas.
+- Pruebas repetibles: `node --test tests/historial.test.mjs`, con Firestore simulado y 61 registros. Nueve escenarios: páginas más allá de 20 y desempates sin duplicados; coincidencias antiguas por nombre/ciudad y filtro; documentos sin timestamp o sin ninguna fecha; validación y enlace de cursores; cambio de límite; continuación tras eliminar el documento del cursor; fallo de Firestore. No crean documentos externos.
+- Consulta local real sobre 33 cartas: primera página de 20 y segunda de 13, sin IDs repetidos. Consulta con páginas de dos registros y búsqueda combinada también verificadas; alias GET conserva parámetros.
+- Navegador: «Cargar más» pasa de 20/33 a 33/33, con 33 IDs únicos. Búsqueda «  MONTERREY  » encuentra la carta antigua de Paquito, fuera de la primera página; Bohemio devuelve cero y Clásico la recupera. Reapertura conserva filtros y selección.
+- Móvil de 390 × 844: búsqueda global y carga de las 33 cartas sin desbordamiento horizontal ni errores de consola observados. Comprobaciones con consultas a registros existentes, sin llamadas a Gemini ni escrituras en Firestore.
+- ESLint, TypeScript y compilación de producción aprobados.
+- Cambios únicamente locales, pendientes de publicación. Cloud Run mantiene la revisión registrada en la sección 27.
+
+
+---
+
+## 29. Personalización, emociones y privacidad por defecto — 18 de diciembre de 2026
+
+Esta sección integra la solicitud adjunta y sustituye las reglas anteriores de clasificación y publicación. La búsqueda global y paginación de la sección 28 se aplican únicamente a cartas con autorización y revisión comprobables.
+
+### Diagnóstico y prompts
+
+- Antes: siete etiquetas predominantemente positivas, respuestas con tendencia a fórmulas repetidas y guardado público de todo envío, sin consentimiento. El historial anterior no podía acreditar autorización para publicar.
+- Se conservan arquitectura, componentes, ocho personalidades, sellos, exportación y paginación. POST ya no utiliza las plantillas ni el almacén global en memoria del módulo heredado `santa.ts`.
+- `SANTA_SYSTEM_PROMPT` centraliza fidelidad a datos explícitos, prohibición de inventar edad/género/profesión/aficiones o usos de un regalo, longitud proporcional y variedad de aperturas y despedidas. Máximo una referencia de la lista recurrente (Rodolfo, renos, chocolate, elfos, taller, trineo o lista de niños buenos), ninguna obligatoria. Sin promesas de regalos ni secuencia fija de párrafos.
+- Las ocho instrucciones en `ESTILOS_SANTA` diferencian voz y vocabulario. Bromista, Sarcástico y Grinch moderan el humor ante cartas delicadas; no se fuerza alegría ni se minimiza lo expresado. Firma Santa Claus y contenido familiar mantenidos.
+
+### Clasificación emocional
+
+- Catálogo cerrado centralizado: Ilusión, Gratitud, Esperanza, Nostalgia, Tristeza, Soledad, Arrepentimiento, Generosidad, Ambición, Humor, Curiosidad y Calma.
+- Exactamente dos etiquetas distintas, ordenadas por relevancia y basadas en el significado del original. Explicación de hasta 240 caracteres, sin diagnósticos ni afirmaciones sobre la personalidad del remitente. Ante escasez de información debe reconocer incertidumbre.
+- Instrucción común literal: «Si la carta expresa tristeza, soledad o arrepentimiento, identifica estas emociones con respeto y sensibilidad. No las reformules artificialmente como emociones positivas. Clasifica el contenido de la carta, no la personalidad ni el estado psicológico del usuario».
+- Una llamada estructurada produce `respuesta`, `magiaCarta: { etiquetas, explicacion }` y dos `evidencias` internas con citas literales del original. Las citas se validan por coincidencia con el mensaje y asociación a ambas etiquetas; no se almacenan ni se publican. El esquema JSON se genera a partir del catálogo central.
+- JSON, etiquetas, duplicados, longitud y evidencia se validan en el servidor. Como recuperación se permite un único reintento, solo ante fallo o lectura inválida. Si queda una respuesta válida sin análisis, se entrega de forma privada con aviso y sin etiquetas inventadas; si no queda respuesta válida, devuelve 502. No hay recuperación automática mediante emociones positivas.
+- La validación formal y las citas no demuestran por sí solas coherencia semántica: la interpretación sigue siendo probabilística y requiere revisión cualitativa. No es una medición clínica del usuario.
+
+### Consentimiento y moderación
+
+- `publicar` solo autoriza publicación cuando es literalmente `true`; ausente, nulo, cadena, número u otro valor se considera privado. El frontend reinicia la casilla después del envío y mantiene el consentimiento independiente de la respuesta.
+- Aviso visible enumera nombre, ciudad, original, respuesta, personalidad, fecha, etiquetas y explicación como datos que aparecerían en público. Se informa que puede recibirse la respuesta sin publicar y que no deben incluirse datos sensibles propios o ajenos.
+- Sin consentimiento: se genera respuesta y análisis, se muestran al remitente y se permite descargar/imprimir, pero no se guarda un documento ni una entrada global en memoria. El resultado permanece en la página hasta cerrarla o recargar. POST usa `Cache-Control: no-store`; no se registran en logs originales, prompts ni resultados.
+- Con consentimiento: en la misma llamada se solicita `revisionPublicacion: { apta, motivo }`. Solo se guarda con revisión válida/aprobada, análisis validado y sin detecciones adicionales de contacto/domicilio. La revisión considera menores, datos íntimos, identificadores, escuelas, información sensible de terceros y contenido inapropiado para un buzón familiar. Sentimientos negativos por sí solos no impiden publicar.
+- Bloqueo adicional de patrones de email, teléfono, dirección con número, identificadores/contactos declarados y URLs. Si el modelo rechaza o tiene dudas, falta la revisión o hay detección, se conserva solo la respuesta privada y se informa que no se publicó. No se guarda una cola de rechazos con datos personales.
+- Documento autorizado: campos de la postal más `consentimiento: { publicar: true, version: publicacion-v1, registradoEn: timestampServidor }` y `publicacion: { estado: aprobada, version: revision-v1, revisadaEn: timestampServidor }`.
+- GET filtra consentimiento y estado en Firestore antes de proyectar metadatos; comprueba versiones y fechas de auditoría válidas y vuelve a verificar autorización y patrones sensibles antes de devolver documentos completos. Se conserva búsqueda global y cursor entre publicaciones autorizadas. GET `/api/carta` aplica la misma política. No hay un endpoint público de recuperación de una carta privada por ID; PDF solo usa los datos enviados por el propio cliente.
+- Registros históricos sin consentimiento/versiones comprobables quedan fuera de las consultas públicas, sin borrarlos ni atribuirles autorización retroactiva. No se modifica la colección real ni se ejecuta una migración destructiva.
+
+### Pruebas y evidencias
+
+- 24 pruebas automatizadas aprobadas en `tests/historial.test.mjs` y `tests/privacidad.test.mjs`: paginación sobre más de 20 registros autorizados, privacidad histórica, solicitud directa sin consentimiento o valores inválidos, auditoría pública, rechazo de datos sensibles incluso si el modelo aprueba, moderación rechazada/ausente, dos etiquetas, citas inventadas, recuperación limitada, JSON inválido y fallos de escritura. Firestore y Gemini simulados; sin escrituras externas.
+- 16 consultas directas reales al modelo para las ocho personalidades, tristeza, soledad, arrepentimiento, gratitud/generosidad, emociones mixtas, repetición y revisión de contacto. Se revisaron las respuestas; una primera respuesta Grinch insinuaba un uso del regalo no expresado y motivó reforzar el prompt.
+- Ocho consultas posteriores con el prompt ajustado: todas con dos etiquetas y citas válidas, respuestas de 39–80 palabras a «Quisiera unos audífonos», voces diferenciadas y sin atribuir actividades al remitente. Se conserva un informe de muestras para revisión; no se garantiza que cada futura generación sea idéntica o cumpla perfectamente todas las instrucciones.
+- Casos negativos reales: Tristeza/Nostalgia para ausencia del abuelo, Soledad/Tristeza para falta de compañía y Arrepentimiento/Esperanza al querer reparar un daño. El caso mixto mantuvo Tristeza/Soledad. La revisión de una carta con email y domicilio rechazó publicarla.
+- Navegador móvil 390 × 844: aviso y casilla visibles antes del botón, inicialmente desmarcada; envío Grinch privado real recibió Tristeza/Soledad y una respuesta sensible. Descarga del PDF completada con ambas etiquetas. Consulta pública por «Prueba privada» devuelve cero registros; al volver a la postal se conserva su respuesta. Sin desbordamiento horizontal.
+- Lectura autenticada de recuento: 33 documentos históricos conservados; historial público local: cero al no existir consentimiento acreditado. Lectura REST de un documento sin credenciales: HTTP 403. Esta comprobación no sustituye una auditoría completa de permisos de Google Cloud.
+- ESLint, TypeScript y compilación de producción aprobados. Pruebas repetibles: `node --test tests/historial.test.mjs tests/privacidad.test.mjs`.
+
+### Límites y pendientes antes de operar públicamente
+
+- Moderación automática y detección por patrones pueden dar falsos positivos o negativos; no garantizan descubrir todo dato personal obfuscado ni toda ambigüedad semántica. Se recomienda revisión humana y ampliar los casos de prueba si aumenta el uso público.
+- Retirada posterior evaluada: falta un mecanismo de prueba de autoría para un buzón anónimo. No se añade una eliminación pública por ID sin autenticación. Un administrador puede retirar una publicación cambiando su estado a `retirada`; una interfaz de autoservicio con acreditación segura queda pendiente.
+- Queda pendiente la revisión completa de IAM/reglas y de la retención del proveedor. La privacidad implementada se refiere al almacenamiento y las consultas de esta aplicación; generar la respuesta sigue enviando el mensaje a Vertex AI.
+- Cambios en local; sin despliegue ni alteración de documentos históricos. Cloud Run sigue en la revisión de la sección 27, con el comportamiento anterior hasta publicar esta versión.
+
+
+---
+
+## 30. Autorización de las 33 cartas existentes como muestras — 19 de diciembre de 2026
+
+### Alcance de la autorización
+
+- Por instrucción expresa del administrador, las 33 cartas existentes identificadas en esta sesión pueden mostrarse como muestras. Esta autorización es distinta del consentimiento del remitente: no se falsifica ni se añade retroactivamente `consentimiento.publicar` a los documentos.
+- Nuevo registro local `src/lib/muestras-publicas.ts` con acta de autorización, los 33 IDs y su versión exacta de Firestore (`updateTime`, segundos y nanosegundos). Solo esta lista cerrada queda habilitada; las nuevas cartas siguen privadas por defecto y requieren su propia casilla para solicitar publicación.
+- Si una muestra cambia después de esta autorización, deja de coincidir con la versión registrada y no se sigue mostrando automáticamente como muestra. Los estados retirada, privada o rechazada también invalidan la excepción.
+
+### Revisión y versiones adaptadas
+
+- Se revisaron las 33 cartas: 31 originales aptas y dos señaladas por contenido sensible o no apropiado para el buzón familiar. El administrador eligió expresamente mostrar versiones adaptadas de esas dos, conservando los originales.
+- Las dos adaptaciones cambian exclusivamente la presentación de carta y respuesta: una se centra en compartir tiempo con la abuela, sin información de salud; la otra en una bebida refrescante y una tarde en familia, sin alcohol. Se omite el análisis anterior en las adaptadas para no atribuirle validez a un texto distinto.
+- No se editó, borró ni migró ningún documento de Firestore. Los textos adaptados se guardan en el registro local y se aplican únicamente al resultado autorizado de la API.
+- La interfaz identifica todas como «Muestra» / «Postal de muestra» y las dos versiones como «Muestra adaptada» / «Postal de muestra adaptada». La sección del original se denomina «Carta de muestra» al abrirlas. No se presentan como cartas nuevas ni como consentimiento del remitente.
+
+### Consulta e implementación
+
+- GET reúne los metadatos de publicaciones con consentimiento y los de la lista de muestras, elimina duplicados por ID y aplica la búsqueda global, filtro, orden y paginación existentes. Las muestras no habilitan otras cartas privadas o históricas fuera de la lista.
+- Se recuperan solo los campos de metadatos para la lista cerrada y solo los cuerpos completos de la página solicitada. Antes de devolver cada muestra se revalida su versión; en las adaptadas se entrega únicamente el texto de muestra y nunca el cuerpo original reservado.
+- Se mantiene la comprobación adicional de datos sensibles sobre el contenido final visible. Los controles de consentimiento para envíos nuevos no cambian.
+- Nuevo `muestras-publicas.ts`; cambios en GET, tipo `CartaRegistro`, buzón, estilos y pruebas. Respaldos `.bak` previos a las modificaciones.
+
+### Verificación local
+
+- API real: total 33, primera página de 20 y segunda de 13, sin IDs repetidos; 33 marcadas como muestras y exactamente dos como adaptadas.
+- Navegador: «Cargar más» recupera las 33; búsqueda y reapertura de ambas adaptaciones muestran sus etiquetas de muestra y los textos revisados. La casilla de nuevas publicaciones sigue desmarcada; vista móvil de 390 × 844 sin desbordamiento horizontal.
+- 26 pruebas automatizadas aprobadas, incluidas autorización por ID/versión, exclusión de futuras o modificadas, estado retirado, adaptación sin exponer originales y preservación del flujo de privacidad. ESLint, TypeScript y compilación de producción aprobados.
+- Cambios únicamente locales; Cloud Run sigue en la revisión registrada en la sección 27 hasta un próximo despliegue autorizado.
+
+---
+
+## 31. Corrección de saltos de línea literales — 19 de diciembre de 2026
+
+- Se normalizan los marcadores literales `\n`, `\n\n`, sus variantes doblemente escapadas y `/n/n` para mostrar párrafos legibles en las respuestas de Santa, el historial y el PDF descargable, incluido el texto adjunto.
+- La explicación de «La magia de tu carta» convierte estos marcadores en espacios. El prompt refuerza la instrucción de usar saltos de línea sin marcadores visibles.
+- La normalización compartida conserva URLs y rutas de archivos; no interpreta HTML ni otros escapes. No modifica la carta original ni reescribe documentos en Firestore.
+- No se encontraron estos marcadores en las 33 muestras consultadas; se verificó la corrección con casos sintéticos de respuestas nuevas e históricas y dos PDF renderizados e inspeccionados visualmente.
+- Verificación: ESLint, TypeScript, compilación de producción y 33 pruebas automatizadas aprobadas. Respaldo `.bak` de SPEC.md creado antes de modificarlo. Publicado en Cloud Run en la revisión registrada en la sección 32.
+
+---
+
+## 32. Publicación en Cloud Run (secciones 28–31) — 19 de diciembre de 2026
+
+- Servicio: `correspondencia-santa`; proyecto: `gdp-event-6eecm5`; región: `us-central1`.
+- Revisión lista: `correspondencia-santa-00013-dd6`, sirviendo el 100 % del tráfico.
+- URL del servicio: https://correspondencia-santa-470644513841.us-central1.run.app (y URL anterior https://correspondencia-santa-ycztkthrfa-uc.a.run.app/).
+- Despliegue ejecutado desde el código fuente con el Dockerfile existente: `gcloud run deploy correspondencia-santa --source . --project gdp-event-6eecm5 --region us-central1 --port 8080 --quiet`.
+- Incluye la paginación y búsqueda global (sección 28), personalización, emociones y privacidad por defecto (sección 29), autorización de las 33 muestras existentes (sección 30) y la corrección de saltos de línea literales (sección 31).
+

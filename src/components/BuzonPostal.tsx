@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import type { FiltroHistorial } from "@/lib/historial-cartas";
 import { SelloPersonalidad } from "./SelloPersonalidad";
 import { MagiaDeCarta } from "./MagiaDeCarta";
 import { SobreAnimado } from "./SobreAnimado";
 import { AccionesPostal } from "./AccionesPostal";
 import { separarCuerpoPostal } from "@/lib/texto-postal";
-import { PERSONALIDADES_SANTA, esPersonalidadSanta, nombrePersonalidadSanta, type PersonalidadSanta } from "@/lib/santa-personalidades";
+import { PERSONALIDADES_SANTA, esPersonalidadSanta, nombrePersonalidadSanta } from "@/lib/santa-personalidades";
 import type { CartaRegistro } from "@/lib/santa";
 
 export type PestanaBuzon = "postal" | "recientes";
@@ -20,9 +20,21 @@ interface BuzonPostalProps {
   cargandoRecientes: boolean;
   errorRecientes: string | null;
   avisoGuardado: string | null;
+  mensajePublicacion: string | null;
   onReintentarRecientes: () => void;
   onCambiarPestana: (pestana: PestanaBuzon) => void;
   onSeleccionarCarta: (carta: CartaRegistro) => void;
+  busqueda: string;
+  onBusquedaChange: (valor: string) => void;
+  filtroPersonalidad: FiltroHistorial;
+  onFiltroPersonalidadChange: (valor: FiltroHistorial) => void;
+  onLimpiarFiltros: () => void;
+  totalCartas: number;
+  hayMas: boolean;
+  cargandoMas: boolean;
+  errorMas: string | null;
+  onCargarMas: () => void;
+
 }
 
 function formatearFecha(iso: string): string {
@@ -47,21 +59,14 @@ export function BuzonPostal({
   cartasRecientes,
   cargandoRecientes,
   errorRecientes,
-  avisoGuardado,
+  avisoGuardado, mensajePublicacion,
   onReintentarRecientes,
   onCambiarPestana,
   onSeleccionarCarta,
+  busqueda, onBusquedaChange, filtroPersonalidad, onFiltroPersonalidadChange,
+  onLimpiarFiltros, totalCartas, hayMas, cargandoMas, errorMas, onCargarMas,
 }: BuzonPostalProps) {
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroPersonalidad, setFiltroPersonalidad] = useState<PersonalidadSanta | "todas">("todas");
-  const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
-  const consulta = normalizar(busqueda);
-  const filtradas = cartasRecientes.filter(item =>
-    (filtroPersonalidad === "todas" || (item.personalidad ?? "clasico") === filtroPersonalidad) &&
-    (!consulta || normalizar(item.nombre).includes(consulta) || normalizar(item.ciudad).includes(consulta))
-  );
-  const hayFiltros = !!busqueda || filtroPersonalidad !== "todas";
-  function limpiarFiltros() { setBusqueda(""); setFiltroPersonalidad("todas"); }
+  const hayFiltros = !!busqueda.trim() || filtroPersonalidad !== "todas";
   return (
     <section
       aria-labelledby="titulo-buzon"
@@ -121,13 +126,14 @@ export function BuzonPostal({
                   : "bg-[#d6c19b] text-[var(--texto-papel)]"
               }`}
             >
-              {cartasRecientes.length}
+              {totalCartas}
             </span>
           </button>
         </div>
       </div>
 
-      {confirmacion && !enviando && <p role="status" className="delivery-success">✦ ¡Tu carta ha llegado al buzón mágico de Santa!</p>}
+      {confirmacion && !enviando && <p role="status" className="delivery-success">✦ ¡Santa ya respondió tu carta!</p>}
+      {mensajePublicacion && <p className="publication-status" role="status">{mensajePublicacion}</p>}
       {avisoGuardado && <p role="alert" className="storage-warning">{avisoGuardado}</p>}
       {pestanaActiva === "postal" ? (
         <div id="panel-postal" aria-labelledby="tab-postal" role="tabpanel" className="flex flex-1 flex-col">
@@ -157,6 +163,7 @@ export function BuzonPostal({
                         Destino: {cartaActual.ciudad}
                       </p>
                       <p className="personality-postmark">Santa · {nombrePersonalidadSanta(cartaActual.personalidad)}</p>
+                      {cartaActual.esMuestra && <p className="sample-badge">{cartaActual.muestraAdaptada ? "Postal de muestra adaptada" : "Postal de muestra"}</p>}
                     </div>
 
                     <div className="relative flex items-center gap-2 pt-1">
@@ -246,7 +253,7 @@ export function BuzonPostal({
 
                   {cartaActual.carta.trim() && <div className="mt-5 rounded-lg border border-[#cfb993] bg-[#f5ebd6]/80 px-4 py-3">
                     <p className="text-[11px] font-semibold tracking-wide text-[#4f382d] uppercase">
-                      Tu carta enviada ({formatearFecha(cartaActual.fechaCreacion)})
+                      {cartaActual.esMuestra ? "Carta de muestra" : "Tu carta enviada"} ({formatearFecha(cartaActual.fechaCreacion)})
                     </p>
                     <p className="mt-1 text-sm italic text-[var(--texto-papel)]">
                       &ldquo;{cartaActual.carta}&rdquo;
@@ -271,47 +278,35 @@ export function BuzonPostal({
         </div>
       ) : (
         <div id="panel-recientes" aria-labelledby="tab-recientes" role="tabpanel" className="flex flex-1 flex-col">
-          {errorRecientes ? (
-            <div className="history-error" role="alert"><p>{errorRecientes}</p><button type="button" onClick={onReintentarRecientes}>Reintentar cargar historial</button></div>
-          ) : cargandoRecientes ? (
-            <div className="flex flex-1 items-center justify-center py-12 text-sm font-medium text-[#4f382d]">
-              Revisando el buzón de correspondencia...
-            </div>
-          ) : cartasRecientes.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--dorado-antiguo)]/70 bg-[var(--marfil)]/75 px-6 py-14 text-center">
-              <p className="font-serif text-lg font-bold text-[var(--texto-papel)]">
-                Aún no han llegado cartas hoy
-              </p>
-              <p className="mt-1.5 max-w-sm text-sm text-[#4f382d]">
-                Sé la primera persona en enviar una carta al Polo Norte desde el
-                formulario.
-              </p>
-            </div>
-          ) : (
-            <>
-            <div className="history-tools" role="search" aria-label="Buscar cartas recientes">
+            <div className="history-tools" role="search" aria-label="Buscar en todo el historial">
               <div className="history-search-field">
                 <label htmlFor="buscar-cartas">Buscar por nombre o ciudad</label>
                 <input id="buscar-cartas" type="search" value={busqueda} maxLength={100}
-                  onChange={e=>setBusqueda(e.target.value)} placeholder="Ej. Luz o Puebla" aria-controls="lista-cartas-recientes" />
+                  onChange={e=>onBusquedaChange(e.target.value)} placeholder="Ej. Luz o Puebla" aria-controls="lista-cartas-recientes" />
               </div>
               <div className="history-filter-field">
                 <label htmlFor="filtrar-personalidad">Personalidad de Santa</label>
                 <select id="filtrar-personalidad" value={filtroPersonalidad} aria-controls="lista-cartas-recientes"
-                  onChange={e=>{ const valor=e.target.value; if(valor === "todas" || esPersonalidadSanta(valor)) setFiltroPersonalidad(valor); }}>
+                  onChange={e=>{ const valor=e.target.value; if(valor === "todas" || esPersonalidadSanta(valor)) onFiltroPersonalidadChange(valor); }}>
                   <option value="todas">Todas las personalidades</option>
                   {PERSONALIDADES_SANTA.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}
                 </select>
               </div>
               <div className="history-results-bar">
-                <p role="status">{filtradas.length} de {cartasRecientes.length} cartas recientes</p>
-                {hayFiltros && <button type="button" onClick={limpiarFiltros}>Limpiar filtros</button>}
+                <p role="status">{cargandoRecientes ? "Buscando en todo el historial…" : errorRecientes ? "Consulta no disponible" : `${cartasRecientes.length} de ${totalCartas} ${totalCartas === 1 ? "carta" : "cartas"}`}</p>
+                {hayFiltros && <button type="button" onClick={onLimpiarFiltros}>Limpiar filtros</button>}
               </div>
-              <p className="history-scope">Busca entre las cartas recientes del buzón.</p>
+              <p className="history-scope">Busca entre las cartas públicas autorizadas y las postales de muestra.</p>
             </div>
-            {filtradas.length === 0 && <div className="history-no-results"><span aria-hidden="true">✉</span><h3>No encontramos postales con esos datos</h3><p>Prueba otro nombre, ciudad o personalidad.</p><button type="button" onClick={limpiarFiltros}>Ver todas las cartas recientes</button></div>}
-            <ul id="lista-cartas-recientes" className="recent-postcards" aria-label="Cartas recientes del Polo Norte">
-              {filtradas.map((item) => {
+            {errorRecientes ? <div className="history-error" role="alert"><p>{errorRecientes}</p><button type="button" onClick={onReintentarRecientes}>Reintentar cargar historial</button></div>
+              : cargandoRecientes ? <p className="history-loading" role="status">Consultando las cartas guardadas…</p>
+              : cartasRecientes.length === 0 ? <div className="history-no-results"><span aria-hidden="true">✉</span>
+                <h3>{hayFiltros ? "No encontramos postales con esos datos" : "Aún no hay cartas públicas en el buzón"}</h3>
+                <p>{hayFiltros ? "Prueba otro nombre, ciudad o personalidad." : "Puedes recibir tu respuesta en privado o elegir compartir una carta."}</p>
+                {hayFiltros && <button type="button" onClick={onLimpiarFiltros}>Ver todas las cartas</button>}
+              </div> : null}
+            <ul id="lista-cartas-recientes" className="recent-postcards" aria-label="Historial de cartas del Polo Norte" aria-busy={cargandoRecientes || cargandoMas}>
+              {cartasRecientes.map((item) => {
                 const seleccionada = cartaActual?.id === item.id;
                 const fechaValida = !Number.isNaN(new Date(item.fechaCreacion).getTime());
                 return (
@@ -327,6 +322,7 @@ export function BuzonPostal({
                       <div className="recent-postcard-meta">
                         <time dateTime={fechaValida ? item.fechaCreacion : undefined}>{formatearFecha(item.fechaCreacion)}</time>
                         <span className="recent-postcard-personality">Santa · {nombrePersonalidadSanta(item.personalidad)}</span>
+                        {item.esMuestra && <span className="sample-badge">{item.muestraAdaptada ? "Muestra adaptada" : "Muestra"}</span>}
                       </div>
                       <p className="recent-postcard-excerpt">
                         {item.carta.trim() ? `“${item.carta}”` : "Carta original no disponible en este registro."}
@@ -346,10 +342,14 @@ export function BuzonPostal({
                 );
               })}
             </ul>
-            </>
-          )}
+            {errorMas && <p className="history-page-error" role="alert">{errorMas}</p>}
+            {hayMas && <div className="history-pagination"><button type="button" disabled={cargandoMas} onClick={onCargarMas} aria-controls="lista-cartas-recientes">{cargandoMas ? "Cargando más cartas…" : errorMas ? "Reintentar cargar más" : "Cargar más"}</button></div>}
+            {!cargandoRecientes && !errorRecientes && !hayMas && cartasRecientes.length>0 && <p className="history-end">Has visto todas las cartas{hayFiltros ? " que coinciden con tu búsqueda" : " del buzón"}.</p>}
         </div>
       )}
     </section>
   );
 }
+
+
+

@@ -1,3 +1,4 @@
+import { normalizarSaltosDeLinea } from "./texto-postal";
 import { normalizarMagiaCarta } from "./magia-carta";
 import type { CartaRegistro } from "./santa";
 import { esPersonalidadSanta, PERSONALIDAD_PREDETERMINADA } from "./santa-personalidades";
@@ -12,7 +13,7 @@ export function cartaDesdeDocumento(id: string, data: Record<string, unknown>): 
     nombre: typeof data.nombre === "string" ? data.nombre : "",
     ciudad: typeof data.ciudad === "string" ? data.ciudad : "",
     carta: typeof data.carta === "string" ? data.carta : "",
-    respuesta: typeof data.respuesta === "string" ? data.respuesta : "",
+    respuesta: typeof data.respuesta === "string" ? normalizarSaltosDeLinea(data.respuesta) : "",
     personalidad: esPersonalidadSanta(data.personalidad) ? data.personalidad : PERSONALIDAD_PREDETERMINADA,
     magiaCarta: normalizarMagiaCarta(data.magiaCarta),
     fechaCreacion,

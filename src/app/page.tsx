@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { BuzonPostal, type PestanaBuzon } from "@/components/BuzonPostal";
+import { useHistorialCartas } from "@/lib/use-historial-cartas";
 import { CartaForm } from "@/components/CartaForm";
 import { MAX_CARTA_LENGTH, type CartaRegistro } from "@/lib/santa";
 
@@ -14,45 +15,15 @@ export default function HomePage() {
   const [nombre, setNombre] = useState("");
   const [ciudad, setCiudad] = useState("");
   const [carta, setCarta] = useState("");
+  const [publicar,setPublicar]=useState(false);
+  const [mensajePublicacion,setMensajePublicacion]=useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [pestanaActiva, setPestanaActiva] = useState<PestanaBuzon>("postal");
   const [cartaActual, setCartaActual] = useState<CartaRegistro | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRegistro[]>([]);
-  const [errorRecientes, setErrorRecientes] = useState<string | null>(null);
-  const [versionRecientes, setVersionRecientes] = useState(0);
   const [avisoGuardado, setAvisoGuardado] = useState<string | null>(null);
-  const [cargandoRecientes, setCargandoRecientes] = useState(true);
-
-  useEffect(() => {
-    let cancelado = false;
-
-    async function obtenerRecientes() {
-      try {
-        const response = await fetch("/api/cartas", { cache: "no-store" });
-        if (!response.ok) throw new Error("No se pudo consultar el historial.");
-        const data = (await response.json()) as { cartas?: CartaRegistro[] };
-        if (!Array.isArray(data.cartas)) throw new Error("Historial inválido.");
-        if (!cancelado) {
-          setCartasRecientes(data.cartas);
-          setErrorRecientes(null);
-        }
-      } catch {
-        if (!cancelado) setErrorRecientes("No pudimos cargar las cartas recientes. Intenta de nuevo.");
-      } finally {
-        if (!cancelado) {
-          setCargandoRecientes(false);
-        }
-      }
-    }
-
-    void obtenerRecientes();
-
-    return () => {
-      cancelado = true;
-    };
-  }, [versionRecientes]);
+  const historial=useHistorialCartas();
 
   useEffect(() => {
     if ((!confirmacion && !enviando) || !window.matchMedia("(max-width: 1023px)").matches) return;
@@ -89,6 +60,7 @@ export default function HomePage() {
     setError(null);
     setConfirmacion(false);
     setAvisoGuardado(null);
+    setMensajePublicacion(null);
 
     const nombreLimpio = nombre.trim();
     const ciudadLimpia = ciudad.trim();
@@ -121,6 +93,7 @@ export default function HomePage() {
             ciudad: ciudadLimpia,
             carta: cartaLimpia,
             personalidad,
+            publicar,
           }),
         }),
         new Promise((resolve) => setTimeout(resolve, 550)),
@@ -131,6 +104,7 @@ export default function HomePage() {
         error?: string;
         persistida?: boolean;
         aviso?: string;
+        mensajePublicacion?: string;
       };
 
       if (!response.ok || !payload.carta) {
@@ -143,10 +117,9 @@ export default function HomePage() {
       setConfirmacion(true);
       setCartaActual(payload.carta);
       setAvisoGuardado(payload.aviso ?? null);
-      if (payload.persistida !== false) setCartasRecientes((previas) => [
-        payload.carta!,
-        ...previas.filter((item) => item.id !== payload.carta!.id),
-      ]);
+      setMensajePublicacion(payload.mensajePublicacion ?? null);
+      setPublicar(false);
+      if (payload.persistida !== false) historial.refrescar();
       setCarta("");
     } catch {
       setError(
@@ -160,6 +133,7 @@ export default function HomePage() {
   function manejarSeleccionCarta(seleccionada: CartaRegistro) {
     setConfirmacion(false);
     setAvisoGuardado(null);
+    setMensajePublicacion(null);
     setCartaActual(seleccionada);
     setPestanaActiva("postal");
   }
@@ -191,6 +165,7 @@ export default function HomePage() {
               ciudad={ciudad}
               carta={carta}
               enviando={enviando}
+              publicar={publicar} onPublicarChange={setPublicar}
               error={error}
               respuestaLista={confirmacion && !enviando}
               onNombreChange={setNombre}
@@ -204,11 +179,17 @@ export default function HomePage() {
               pestanaActiva={pestanaActiva}
               enviando={enviando}
               cartaActual={cartaActual}
-              cartasRecientes={cartasRecientes}
-              cargandoRecientes={cargandoRecientes}
-              errorRecientes={errorRecientes}
+              cartasRecientes={historial.cartasRecientes}
+              cargandoRecientes={historial.cargandoRecientes}
+              errorRecientes={historial.errorRecientes}
               avisoGuardado={avisoGuardado}
-              onReintentarRecientes={() => { setCargandoRecientes(true); setVersionRecientes((v) => v + 1); }}
+              mensajePublicacion={mensajePublicacion}
+              onReintentarRecientes={historial.refrescar}
+              busqueda={historial.busqueda} onBusquedaChange={historial.setBusqueda}
+              filtroPersonalidad={historial.filtroPersonalidad} onFiltroPersonalidadChange={historial.setFiltroPersonalidad}
+              onLimpiarFiltros={historial.limpiarFiltros} totalCartas={historial.totalCartas}
+              hayMas={historial.hayMas} cargandoMas={historial.cargandoMas} errorMas={historial.errorMas}
+              onCargarMas={historial.cargarMas}
               onCambiarPestana={setPestanaActiva}
               onSeleccionarCarta={manejarSeleccionCarta}
             />

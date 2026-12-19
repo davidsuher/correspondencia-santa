@@ -1,5 +1,6 @@
 "use client";
 
+import { AVISO_PRIVACIDAD } from "@/lib/privacidad-cartas";
 import { FormEvent, useRef } from "react";
 import { MAX_CARTA_LENGTH, MAX_CIUDAD_LENGTH, MAX_NOMBRE_LENGTH } from "@/lib/santa";
 
@@ -40,6 +41,8 @@ interface CartaFormProps {
   ciudad: string;
   carta: string;
   enviando: boolean;
+  publicar: boolean;
+  onPublicarChange: (valor: boolean) => void;
   error: string | null;
   respuestaLista: boolean;
   onNombreChange: (valor: string) => void;
@@ -54,7 +57,7 @@ export function CartaForm({
   nombre,
   ciudad,
   carta,
-  enviando,
+  enviando, publicar, onPublicarChange,
   error,
   respuestaLista,
   onNombreChange,
@@ -247,6 +250,11 @@ export function CartaForm({
           </div>
         </div>
 
+        <div className="privacy-consent">
+          <p id="aviso-privacidad">{AVISO_PRIVACIDAD}</p>
+          <label htmlFor="publicar-carta"><input id="publicar-carta" name="publicar" type="checkbox" checked={publicar} disabled={enviando} onChange={e=>onPublicarChange(e.target.checked)} aria-describedby="aviso-privacidad" /><span>Quiero que mi carta sea pública.</span></label>
+          <small>No incluyas domicilios, teléfonos, correos ni datos sensibles tuyos o de otras personas. Si no pasa la revisión, se mantendrá privada.</small>
+        </div>
         {error && (
           <div
             role="alert"

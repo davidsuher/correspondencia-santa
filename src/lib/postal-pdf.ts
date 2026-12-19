@@ -5,9 +5,10 @@ import { PDFDocument, rgb, type PDFFont } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import type { CartaRegistro } from "./santa";
 import { nombrePersonalidadSanta } from "./santa-personalidades";
-import { separarCuerpoPostal } from "./texto-postal";
+import { normalizarSaltosDeLinea, separarCuerpoPostal } from "./texto-postal";
 
 export async function crearPostalPdf(carta: CartaRegistro): Promise<Uint8Array> {
+  carta={...carta,respuesta:normalizarSaltosDeLinea(carta.respuesta)};
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const [bodyBytes, titleBytes] = await Promise.all([
