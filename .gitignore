@@ -41,3 +41,5 @@ service-account*.json
 
 # Respaldos locales
 *.bak
+respaldo-firestore/
+cartas-firestore-*
